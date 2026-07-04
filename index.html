@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>Furst Equation · Complete SIADH Calculator with Rescue Orders & Appendix (v8.0)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f0f4f8; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; padding: 1.5rem; }
+    .calculator-card { max-width: 1300px; margin: 0 auto; background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+    h1 { color: #0b2b4e; font-size: 1.5rem; margin-bottom: 0.3rem; }
+    
+    .furst-highlight { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border: 3px solid #1e7b4c; border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .furst-equation { background: white; border-radius: 0.8rem; padding: 1rem; text-align: center; font-family: 'Courier New', monospace; font-size: 1.1rem; font-weight: 700; color: #0b2b4e; border: 2px solid #1e7b4c; margin: 0.5rem 0; }
+    
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.2rem; }
+    @media (max-width: 900px) { .grid-2col { grid-template-columns: 1fr; } }
+    
+    .card { background: #fff; border: 2px solid #dce3ea; border-radius: 1rem; padding: 1.2rem; }
+    .card h2 { font-size: 1rem; color: #0b2b4e; margin-bottom: 0.8rem; border-bottom: 2px solid #e9eff4; padding-bottom: 0.5rem; }
+    .input-group { margin-bottom: 0.6rem; }
+    .input-group label { display: block; font-weight: 600; font-size: 0.78rem; color: #1e3b5a; margin-bottom: 0.15rem; }
+    .input-group input, .input-group select { width: 100%; padding: 0.4rem 0.55rem; border: 1.5px solid #dce3ea; border-radius: 0.5rem; font-size: 0.82rem; background: #f9fbfd; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .btn-calc { background: #0b2b4e; color: white; border: none; padding: 0.7rem; border-radius: 2rem; font-weight: 700; cursor: pointer; width: 100%; margin-top: 0.5rem; font-size: 0.9rem; }
+    .btn-calc:hover { background: #123c64; }
+    
+    .results-container { margin-top: 1.5rem; display: none; }
+    
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-bottom: 1.5rem; }
+    @media (max-width: 900px) { .summary-grid { grid-template-columns: 1fr 1fr; } }
+    .summary-card { border-radius: 1rem; padding: 1.2rem; text-align: center; color: white; }
+    .summary-card .big-number { font-size: 2rem; font-weight: 700; }
+    .summary-card .label { font-size: 0.7rem; opacity: 0.9; margin-top: 0.3rem; line-height: 1.3; }
+    .summary-card.restrictive { background: linear-gradient(135deg, #f5576c, #c62828); }
+    .summary-card.moderate { background: linear-gradient(135deg, #f093fb, #e65100); }
+    .summary-card.liberal { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+    
+    .result-box { background: #f8fafc; border-radius: 0.8rem; padding: 1rem; border: 1.5px solid #dce3ea; margin-bottom: 0.5rem; }
+    .result-box h3 { font-size: 0.9rem; color: #0b2b4e; margin-bottom: 0.6rem; }
+    .result-row { display: flex; justify-content: space-between; padding: 0.35rem 0; font-size: 0.82rem; border-bottom: 1px solid #e9eff4; }
+    .result-row:last-child { border-bottom: none; }
+    .result-label { color: #4a6272; }
+    .result-value { font-weight: 700; color: #0b2b4e; font-family: 'Courier New', monospace; }
+    
+    .formula-box { background: #f0f6fe; border-left: 3px solid #0f6cbf; padding: 0.5rem 0.8rem; border-radius: 0.4rem; margin-top: 0.4rem; font-size: 0.76rem; font-family: 'Courier New', monospace; }
+    
+    .alert { padding: 0.8rem 1rem; border-radius: 0.5rem; margin-top: 0.6rem; font-weight: 500; font-size: 0.82rem; }
+    .alert-warning { background: #fff3e0; border-left: 4px solid #e65100; }
+    .alert-success { background: #e8f5e9; border-left: 4px solid #1e7b4c; }
+    .alert-info { background: #e3f2fd; border-left: 4px solid #0b2b4e; }
+    .alert-danger { background: #ffebee; border-left: 4px solid #c62828; }
+    .alert-vaptan { background: #f3e5f5; border-left: 4px solid #6a1b9a; }
+    
+    .calc-detail { background: #1a1a2e; color: #00ff41; font-family: 'Courier New', monospace; padding: 0.8rem; border-radius: 0.4rem; font-size: 0.72rem; margin-top: 0.4rem; white-space: pre-line; line-height: 1.4; }
+    
+    .comparison-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.75rem; }
+    .comparison-table th { background: #0b2b4e; color: white; padding: 0.5rem; text-align: center; font-size: 0.72rem; }
+    .comparison-table td { padding: 0.4rem; text-align: center; border: 1px solid #dce3ea; }
+    .comparison-table tr:nth-child(even) { background: #f8fafc; }
+    .comparison-table tr.selected-row { background: #e8f5e9; font-weight: 700; outline: 2px solid #1e7b4c; }
+    
+    .treatment-plan-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 1rem; padding: 1.5rem; margin-top: 1rem; }
+    .treatment-plan-box h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .treatment-step { background: rgba(255,255,255,0.12); border-radius: 0.5rem; padding: 0.8rem; margin-bottom: 0.5rem; }
+    .step-num { display: inline-block; background: white; color: #764ba2; width: 24px; height: 24px; border-radius: 50%; text-align: center; font-weight: 700; margin-right: 0.5rem; font-size: 0.85rem; }
+    
+    .rescue-orders-box { background: white; border: 3px solid #c62828; border-radius: 1rem; padding: 1.5rem; margin-top: 1rem; }
+    .rescue-orders-box h3 { color: #c62828; font-size: 1.1rem; margin-bottom: 0.8rem; text-align: center; border-bottom: 2px solid #c62828; padding-bottom: 0.5rem; }
+    .order-line { display: flex; align-items: flex-start; padding: 0.5rem 0; border-bottom: 1px solid #e9eff4; font-size: 0.9rem; }
+    .order-checkbox { width: 20px; height: 20px; border: 2px solid #0b2b4e; border-radius: 3px; margin-right: 0.8rem; margin-top: 2px; flex-shrink: 0; }
+    .order-text { flex: 1; }
+    
+    .appendix-box { background: #fafafa; border: 2px solid #666; border-radius: 0.8rem; padding: 1.2rem; margin-top: 1rem; }
+    .appendix-box h4 { color: #333; font-size: 0.95rem; margin-bottom: 0.8rem; border-bottom: 1px solid #ccc; padding-bottom: 0.4rem; }
+    .appendix-section { margin-bottom: 0.8rem; font-size: 0.82rem; }
+    .appendix-section h5 { color: #555; font-size: 0.85rem; margin-bottom: 0.3rem; }
+    
+    .signature-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #0b2b4e; }
+    .signature-line { display: flex; gap: 2rem; margin-top: 0.8rem; }
+    .sig-field { flex: 1; }
+    .sig-field .line { border-bottom: 1px solid #333; height: 2rem; margin-top: 0.3rem; }
+    .sig-field label { font-size: 0.8rem; color: #555; }
+    
+    .evidence-box { background: #fff8e1; border: 2px solid #ff8f00; border-radius: 0.8rem; padding: 1rem; margin: 0.8rem 0; font-size: 0.82rem; }
+    .timing-pre { background: #e8f5e9; border: 2px solid #1e7b4c; border-radius: 0.8rem; padding: 1rem; margin: 0.8rem 0; }
+    .timing-post { background: #fff3e0; border: 2px solid #e65100; border-radius: 0.8rem; padding: 1rem; margin: 0.8rem 0; }
+  </style>
+</head>
+<body>
+  <div class="calculator-card">
+    <h1>💧 Furst Equation · Complete SIADH Calculator with Rescue Orders & Appendix (v8.0)</h1>
+
+    <div class="furst-highlight">
+      <h3 style="color:#1e7b4c; margin-bottom:0.5rem;">🔬 Furst Equation: Uosm(min) = 2 × (Urine Na⁺ + Urine K⁺)</h3>
+      <div class="furst-equation">Uosm<sub>(minimum)</sub> = 2 × (Urine Na⁺ + Urine K⁺)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.8rem; margin-top:0.8rem; font-size:0.82rem;">
+        <div><strong>Small Gap (<50):</strong><br>Electrolyte osmoles only.</div>
+        <div><strong>Moderate Gap (50-200):</strong><br>Some non-electrolyte osmoles.</div>
+        <div><strong>Large Gap (>200):</strong><br>Urea therapy HIGHLY effective!</div>
+      </div>
+    </div>
+
+    <div class="evidence-box">
+      <h4>📚 Evidence: 285 mOsm/L & D5W Rescue Rate Limits</h4>
+      <div style="font-size:0.8rem;">
+        <strong>Urea → FWC:</strong> 30g urea (500 mOsm) → +1.75 L FWC → Ratio 286 (Decaux 1980)<br>
+        <strong>D5W MAX Rate:</strong> 500 mL/hr (above → hyperglycemia → osmotic diuresis → worsens Na⁺)<br>
+        <strong>Desmopressin:</strong> 2mcg IV q8h (no glucose load, preferred by experts)
+      </div>
+    </div>
+
+    <div class="grid-2col">
+      <div class="card">
+        <h2>👤 Patient Demographics</h2>
+        <div class="input-row">
+          <div class="input-group"><label>Age (years)</label><input type="number" id="age" value="72" min="18" max="120"></div>
+          <div class="input-group"><label>Sex</label><select id="sex"><option value="male">Male</option><option value="female" selected>Female</option></select></div>
+        </div>
+        <div class="input-row">
+          <div class="input-group"><label>Weight (kg)</label><input type="number" id="weight" value="62" min="30" max="300" step="0.1"></div>
+          <div class="input-group"><label>Height (cm)</label><input type="number" id="height" value="160" min="100" max="250" step="0.1"></div>
+        </div>
+        <div class="input-row">
+          <div class="input-group"><label>Serum Na⁺ (mmol/L)</label><input type="number" id="serumNa" value="133" min="95" max="160"></div>
+          <div class="input-group"><label>Serum Osm (mOsm/kg)</label><input type="number" id="serumOsm" value="258" min="200" max="350"></div>
+        </div>
+        <div class="input-group">
+          <label>Baseline Na⁺ (for overcorrection detection)</label>
+          <input type="number" id="baselineNa" value="122" min="95" max="160">
+        </div>
+        <div class="formula-box" id="tbwDisplay">TBW: --.- L (Watson)</div>
+      </div>
+
+      <div class="card">
+        <h2>🔬 Urine Chemistry & Timing</h2>
+        <div class="input-group">
+          <label>🕐 Timing</label>
+          <select id="urineTiming" onchange="toggleTiming(); calculateAll();">
+            <option value="pre" selected>🩺 PRE-TREATMENT (Baseline)</option>
+            <option value="post">📊 POST-TREATMENT (Monitoring)</option>
+          </select>
+        </div>
+        <div id="postTreatmentOptions" style="display:none;">
+          <div class="input-group"><label>Current Treatment</label><select id="currentTreatment"><option value="urea15">Urea 15g BID</option><option value="urea30">Urea 30g BID</option><option value="combo">Urea + NaCl</option><option value="vaptan">Tolvaptan</option></select></div>
+          <div class="input-group"><label>Days on Treatment</label><input type="number" id="daysOnTreatment" value="1" min="1" max="30"></div>
+        </div>
+        <div class="input-row">
+          <div class="input-group"><label>Urine Na⁺ (mmol/L)</label><input type="number" id="urineNa" value="52" min="0" max="300"></div>
+          <div class="input-group"><label>Urine K⁺ (mmol/L)</label><input type="number" id="urineK" value="28" min="0" max="150"></div>
+        </div>
+        <div class="input-row">
+          <div class="input-group"><label>Urine Osm (mOsm/kg)</label><input type="number" id="urineOsm" value="580" min="50" max="1200"></div>
+          <div class="input-group"><label>Urine Output (mL/24h)</label><input type="number" id="urineOutput" value="2800" min="200" max="10000"></div>
+        </div>
+        <div class="input-group"><label>Neurological Symptoms</label><select id="symptoms"><option value="mild">Mild</option><option value="moderate" selected>Moderate</option><option value="severe">Severe</option></select></div>
+        <div class="input-row">
+          <div class="input-group"><label>💊 Urea</label><select id="ureaDose" onchange="calculateAll()"><option value="0">None</option><option value="15" selected>15g BID (30g/day)</option><option value="30">30g BID (60g/day)</option><option value="45">45g BID (90g/day)</option></select></div>
+          <div class="input-group"><label>🧂 NaCl</label><select id="naclDose" onchange="calculateAll()"><option value="0">None</option><option value="3">1g TID (3g/day)</option><option value="6">2g TID (6g/day)</option><option value="9" selected>3g TID (9g/day)</option><option value="12">4g TID (12g/day)</option></select></div>
+        </div>
+        <button class="btn-calc" onclick="calculateAll()">🔍 Calculate Complete Plan</button>
+      </div>
+    </div>
+
+    <div id="timingIndicator"></div>
+
+    <div class="results-container" id="resultsContainer">
+      
+      <div id="overcorrectionWarning" style="display:none;"></div>
+
+      <div class="result-box" style="border:2px solid #1e7b4c;">
+        <h3>🔬 Furst Equation Analysis</h3>
+        <div id="furstResults"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card restrictive" id="cardEFWC"><div class="big-number" id="valEFWC">--</div><div class="label">EFWC (L/24h)</div></div>
+        <div class="summary-card moderate" id="cardRestriction"><div class="big-number" id="valRestriction">--</div><div class="label">Fluid Restriction (mL/24h)</div></div>
+        <div class="summary-card liberal" id="cardUrea"><div class="big-number" id="valUreaEffect">--</div><div class="label">Urea FWC Increase (L/24h)</div></div>
+        <div class="summary-card" id="cardFurstGap"><div class="big-number" id="valFurstGap">--</div><div class="label">Furst Gap (mOsm/kg)</div></div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="result-box"><h3>💧 Free Water Clearance</h3><div id="clearanceDetails"></div></div>
+        <div class="result-box"><h3>💊 Urea: 285 mOsm/L Factor</h3><div id="ureaDetails"></div></div>
+        <div class="result-box"><h3>🧂 NaCl Effect</h3><div id="naclDetails"></div></div>
+        <div class="result-box"><h3>📊 Fluid Restriction Calc</h3><div id="restrictionDetails"></div></div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="result-box"><h3>📈 Urea Sensitivity</h3><div id="ureaSensitivity"></div></div>
+        <div class="result-box"><h3>📈 NaCl Sensitivity</h3><div id="naclSensitivity"></div></div>
+      </div>
+
+      <div id="vaptanSection" style="display:none;"></div>
+
+      <!-- THESE ARE THE CRITICAL SECTIONS -->
+      <div id="rescueSection" style="display:none;"></div>
+      <div id="rescueOrdersSection" style="display:none;"></div>
+      <div id="appendixSection" style="display:none;"></div>
+
+      <div id="treatmentPlan"></div>
+    </div>
+  </div>
+
+  <script>
+    // ============ UTILITY FUNCTIONS ============
+    function g(id) { return document.getElementById(id); }
+    function safeParse(id, def) { const el = g(id); if (!el) return def; const v = parseFloat(el.value); return isNaN(v) ? def : v; }
+    function toggleTiming() { g('postTreatmentOptions').style.display = g('urineTiming').value === 'post' ? 'block' : 'none'; }
+
+    // ============ CORE CALCULATIONS ============
+    function calcTBW() {
+      const sex = g('sex').value, w = safeParse('weight', 70), h = safeParse('height', 170), a = safeParse('age', 65);
+      let tbw = sex === 'male' ? 2.447 - 0.09156*a + 0.1074*h + 0.3362*w : -2.097 + 0.1069*h + 0.2466*w;
+      tbw = Math.max(20, Math.min(60, tbw)); if (isNaN(tbw)) tbw = w * 0.5;
+      g('tbwDisplay').textContent = `TBW: ${tbw.toFixed(1)} L (Watson)`; return tbw;
+    }
+
+    function calcFurst(uNa, uK, uOsm, sNa, uOut, timing) {
+      const elecSum = uNa + uK, predUosm = 2 * elecSum, gap = uOsm - predUosm;
+      const uOutL = uOut / 1000, maxFWC = uOutL * (1 - predUosm / uOsm), efwc = uOutL * (1 - elecSum / sNa);
+      let interp, severity;
+      if (timing === 'pre') {
+        if (gap < 50) { interp = 'Minimal non-electrolyte osmoles.'; severity = 'MINIMAL GAP'; }
+        else if (gap < 150) { interp = 'Modest non-electrolyte osmoles.'; severity = 'MODERATE GAP'; }
+        else { interp = 'Significant urea retention. Urea HIGHLY effective!'; severity = 'LARGE GAP'; }
+      } else {
+        if (gap < 100) { interp = 'INADEQUATE RESPONSE.'; severity = 'POOR RESPONSE'; }
+        else if (gap < 300) { interp = 'PARTIAL RESPONSE.'; severity = 'PARTIAL RESPONSE'; }
+        else { interp = 'GOOD RESPONSE.'; severity = 'GOOD RESPONSE'; }
+      }
+      return { elecSum, predUosm, gap, maxFWC, efwc, interp, severity, uOutL };
+    }
+
+    function calcUreaEffect(grams) {
+      if (grams <= 0) return { osmoles: 0, fwcInc: 0, effectiveOsmoles: 0, ureaReabsorbed: 0 };
+      const osmoles = Math.round((grams / 60) * 1000);
+      const reabsorbed = Math.round(osmoles * 0.45);
+      return { osmoles, fwcInc: osmoles / 285, effectiveOsmoles: osmoles - reabsorbed, ureaReabsorbed: reabsorbed };
+    }
+
+    function calcNaClEffect(grams, sNa, tbw) {
+      if (grams <= 0) return { naMmol: 0, naRise: 0, thirstMl: 0, penaltyMl: 0 };
+      const naMmol = Math.round(grams * 17.1), naRise = (naMmol * 0.85) / tbw;
+      return { naMmol, naRise, thirstMl: Math.round(naRise * 125), penaltyMl: Math.round(naRise * 125 * 0.8) };
+    }
+
+    function calcFluidRestriction(efwc, ureaFwc, naclPenalty, maxFWC, uOut) {
+      const totalEFWC = efwc + ureaFwc; let base, severity;
+      if (totalEFWC < -0.5) { base = 800; severity = 'VERY STRICT'; }
+      else if (totalEFWC < 0) { base = 1000; severity = 'STRICT'; }
+      else if (totalEFWC < 1.0) { base = 1500; severity = 'MODERATE'; }
+      else { base = 2000; severity = 'LIBERAL'; }
+      const furstAdj = Math.round(maxFWC * 500);
+      let final = Math.round(base + furstAdj - naclPenalty);
+      return { finalRestriction: Math.max(400, Math.min(3000, final)), severity, totalEFWC, furstAdj, insensible: 500 };
+    }
+
+    function calcD5WRescue(currentNa, baselineNa, tbw, weight) {
+      const targetNa = baselineNa + 8, excess = currentNa - targetNa;
+      console.log('D5W Rescue Check: currentNa=' + currentNa + ' baselineNa=' + baselineNa + ' targetNa=' + targetNa + ' excess=' + excess);
+      if (excess <= 0) return { needed: false };
+      const drop = excess + 2;
+      const volL = Math.abs((drop * (tbw + 1)) / (0 - currentNa));
+      const volML = Math.min(Math.round(volL * 1000), 3000);
+      const rate = Math.min(Math.round(weight * 3), 500, 300);
+      const duration = (volML / rate).toFixed(1);
+      const glucoseLoad = ((rate / 1000) * 50).toFixed(1);
+      const glucoseSafe = parseFloat(glucoseLoad) <= 15;
+      let hyperRisk = 'MINIMAL';
+      if (rate > 400) hyperRisk = 'HIGH (check BG q1h)';
+      else if (rate > 300) hyperRisk = 'MODERATE (check BG q2h)';
+      else if (rate > 200) hyperRisk = 'LOW';
+      const rateComparison = [
+        { rate: 200, glucose: '10 g/hr', risk: '✅ Safe', duration: (volML/200).toFixed(1)+'h' },
+        { rate: 300, glucose: '15 g/hr', risk: '✅ Safe', duration: (volML/300).toFixed(1)+'h' },
+        { rate: 500, glucose: '25 g/hr', risk: '⚠️ Caution', duration: (volML/500).toFixed(1)+'h' },
+        { rate: 1000, glucose: '50 g/hr', risk: '🔴 DANGEROUS', duration: (volML/1000).toFixed(1)+'h' }
+      ];
+      console.log('D5W Rescue: volML=' + volML + ' rate=' + rate + ' duration=' + duration);
+      return {
+        needed: true, currentNa, baselineNa, targetNa, excess, desiredDrop: drop,
+        volumeNeededML: volML, recommendedRateMLHr: rate, durationHours: parseFloat(duration),
+        glucoseLoadGramsPerHr: glucoseLoad, glucoseLoadSafe: glucoseSafe,
+        hyperglycemiaRisk: hyperRisk, weightBasedRate: 3, rateComparison,
+        desmopressinDose: '2 mcg IV', desmopressinFrequency: 'q8-12h'
+      };
+    }
+
+    // ============ DISPLAY FUNCTIONS ============
+    
+    function displayFurstResults(f, timing) {
+      g('furstResults').innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div>
+            <div class="result-row"><span class="result-label">UNa + UK</span><span class="result-value">${f.elecSum} mmol/L</span></div>
+            <div class="result-row"><span class="result-label">Furst Predicted Uosm</span><span class="result-value" style="color:#1e7b4c;font-size:1rem;">${f.predUosm} mOsm/kg</span></div>
+            <div class="result-row"><span class="result-label">Measured Uosm</span><span class="result-value">${safeParse('urineOsm',500)} mOsm/kg</span></div>
+            <div class="result-row"><span class="result-label">FURST GAP</span><span class="result-value" style="font-size:1.2rem;">${f.gap} mOsm/kg</span></div>
+          </div>
+          <div>
+            <div class="formula-box">Uosm(min) = 2 × (${f.elecSum/2} + ${f.elecSum/2}) = ${f.predUosm} mOsm/kg<br>Gap = Measured - Predicted = ${f.gap} mOsm/kg</div>
+            <div class="alert ${f.gap>150?'alert-warning':'alert-success'}"><strong>${f.severity}:</strong> ${f.interp}</div>
+          </div>
+        </div>`;
+    }
+
+    function displayClearanceDetails(f, efwc, ureaFwc) {
+      g('clearanceDetails').innerHTML = `
+        <div class="result-row"><span class="result-label">Urine Output</span><span class="result-value">${f.uOutL.toFixed(2)} L/24h</span></div>
+        <div class="result-row"><span class="result-label">EFWC</span><span class="result-value" style="color:${efwc<0?'#c62828':'#1e7b4c'};">${efwc.toFixed(3)} L/24h</span></div>
+        <div class="result-row"><span class="result-label">Furst Max FWC</span><span class="result-value">${f.maxFWC.toFixed(3)} L/24h</span></div>
+        <div class="result-row"><span class="result-label">With Urea</span><span class="result-value" style="color:#1e7b4c;font-size:1rem;">${(efwc+ureaFwc).toFixed(3)} L/24h</span></div>`;
+    }
+
+    function displayUreaDetails(ureaDaily, ue) {
+      g('ureaDetails').innerHTML = `
+        <div class="result-row"><span class="result-label">Urea Dose</span><span class="result-value">${ureaDaily} g/day (${ureaDaily/2}g BID)</span></div>
+        <div class="result-row"><span class="result-label">Total Osmoles</span><span class="result-value">${ue.osmoles} mOsm</span></div>
+        <div class="result-row"><span class="result-label">Reabsorbed (~45%)</span><span class="result-value" style="color:#c62828;">-${ue.ureaReabsorbed} mOsm</span></div>
+        <div class="result-row"><span class="result-label">Effective</span><span class="result-value" style="color:#1e7b4c;">${ue.effectiveOsmoles} mOsm</span></div>
+        <div class="result-row"><span class="result-label">FWC Increase</span><span class="result-value" style="color:#1e7b4c;font-size:1.1rem;">+${ue.fwcInc.toFixed(2)} L/24h</span></div>
+        <div class="calc-detail">285 mOsm/L: 30g urea (500 mOsm) → +1.75 L FWC (Decaux 1980)<br>${ue.osmoles} ÷ 285 = ${ue.fwcInc.toFixed(2)} L/24h</div>`;
+    }
+
+    function displayNaClDetails(ne, sNa, tbw) {
+      const nacl = safeParse('naclDose', 0);
+      g('naclDetails').innerHTML = `
+        <div class="result-row"><span class="result-label">NaCl Dose</span><span class="result-value">${nacl} g/day</span></div>
+        <div class="result-row"><span class="result-label">Na⁺ Rise</span><span class="result-value" style="color:#1e7b4c;">+${ne.naRise.toFixed(2)} mmol/L</span></div>
+        <div class="result-row"><span class="result-label">Thirst</span><span class="result-value" style="color:#c62828;">+${ne.thirstMl} mL</span></div>
+        <div class="result-row"><span class="result-label">Penalty</span><span class="result-value" style="color:#c62828;">-${ne.penaltyMl} mL</span></div>`;
+    }
+
+    function displayRestrictionDetails(r) {
+      g('restrictionDetails').innerHTML = `
+        <div class="result-row"><span class="result-label">Insensible</span><span class="result-value">${r.insensible} mL</span></div>
+        <div class="result-row"><span class="result-label">Furst Adj</span><span class="result-value" style="color:#1e7b4c;">+${r.furstAdj} mL</span></div>
+        <div class="result-row" style="border-top:2px solid #0b2b4e;"><span class="result-label"><strong>FINAL</strong></span><span class="result-value" style="font-size:1.2rem;"><strong>${r.finalRestriction} mL/24h</strong></span></div>
+        <div class="result-row"><span class="result-label">Severity</span><span class="result-value">${r.severity}</span></div>`;
+    }
+
+    function displaySensitivityTables(efwc, currUrea, currNaCl, furst, tbw, sNa, uOut) {
+      let h = '<table class="comparison-table"><thead><tr><th>Urea</th><th>FWC Inc</th><th>New EFWC</th><th>Restriction</th></tr></thead><tbody>';
+      [0,30,60,90].forEach(d => {
+        const ue=calcUreaEffect(d), ne=calcNaClEffect(currNaCl,sNa,tbw);
+        const r=calcFluidRestriction(efwc,ue.fwcInc,ne.penaltyMl,furst.maxFWC,uOut);
+        const sel=Math.abs(d-currUrea)<1;
+        h+=`<tr class="${sel?'selected-row':''}"><td>${d===0?'None':(d/2)+'g BID'}${sel?' ✓':''}</td><td style="color:#1e7b4c;">+${ue.fwcInc.toFixed(2)}</td><td>${(efwc+ue.fwcInc).toFixed(2)}</td><td style="font-weight:700;">${r.finalRestriction} mL</td></tr>`;
+      });
+      h+='</tbody></table>'; g('ureaSensitivity').innerHTML=h;
+
+      h='<table class="comparison-table"><thead><tr><th>NaCl</th><th>Na⁺ Rise</th><th>Penalty</th><th>Restriction</th></tr></thead><tbody>';
+      [0,3,6,9,12].forEach(d => {
+        const ne=calcNaClEffect(d,sNa,tbw), ue=calcUreaEffect(currUrea);
+        const r=calcFluidRestriction(efwc,ue.fwcInc,ne.penaltyMl,furst.maxFWC,uOut);
+        const sel=Math.abs(d-currNaCl)<0.5;
+        h+=`<tr class="${sel?'selected-row':''}"><td>${d===0?'None':d+'g/day'}${sel?' ✓':''}</td><td style="color:#1e7b4c;">+${ne.naRise.toFixed(2)}</td><td style="color:#c62828;">-${ne.penaltyMl}</td><td style="font-weight:700;">${r.finalRestriction} mL</td></tr>`;
+      });
+      h+='</tbody></table>'; g('naclSensitivity').innerHTML=h;
+    }
+
+    // ============ CRITICAL: RESCUE ORDERS & APPENDIX ============
+    
+    function buildRescueSection(rescue, weight) {
+      if (!rescue || !rescue.needed) return '';
+      let h = '<div class="rescue-orders-box"><h3>🚨 D5W RESCUE PROTOCOL - DETAILED ANALYSIS</h3>';
+      h += '<p style="margin-bottom:0.8rem;"><strong>Overcorrection Detected:</strong> Na⁺ ' + rescue.currentNa + ' mmol/L (baseline ' + rescue.baselineNa + '). Rise +' + (rescue.currentNa-rescue.baselineNa).toFixed(1) + ' mmol/L exceeds +8 limit. Excess: ' + rescue.excess.toFixed(1) + ' mmol/L.</p>';
+      h += '<p><strong>D5W Volume Needed:</strong> ' + rescue.volumeNeededML + ' mL (calculated via Adrogue-Madias formula)</p>';
+      h += '<p><strong>Safe Infusion Rate:</strong> <strong>' + rescue.recommendedRateMLHr + ' mL/hr</strong> (' + rescue.weightBasedRate + ' mL/kg/hr × ' + weight + ' kg). Duration: ~' + rescue.durationHours + ' hours. Glucose load: ' + rescue.glucoseLoadGramsPerHr + ' g/hr (' + (rescue.glucoseLoadSafe?'✅ Safe':'⚠️ Monitor BG') + ').</p>';
+      h += '<p><strong>Rate Safety Comparison:</strong></p><table class="comparison-table"><thead><tr><th>Rate</th><th>Glucose Load</th><th>Risk</th><th>Duration</th></tr></thead><tbody>';
+      rescue.rateComparison.forEach(function(rc) {
+        const sel = rc.rate === rescue.recommendedRateMLHr;
+        h += '<tr class="' + (sel?'selected-row':'') + '"><td>' + rc.rate + ' mL/hr' + (sel?' ✓':'') + '</td><td>' + rc.glucose + '</td><td>' + rc.risk + '</td><td>' + rc.duration + '</td></tr>';
+      });
+      h += '</tbody></table>';
+      h += '<p style="color:#c62828;margin-top:0.5rem;"><strong>⚠️ SAFETY LIMIT:</strong> MAX 500 mL/hr. NEVER use 1,000 mL/hr (hyperglycemia → osmotic diuresis → WORSENS Na⁺). Hyperglycemia risk: <strong>' + rescue.hyperglycemiaRisk + '</strong>.</p>';
+      h += '<p style="color:#1e7b4c;"><strong>💉 PREFERRED ALTERNATIVE:</strong> Desmopressin ' + rescue.desmopressinDose + ' ' + rescue.desmopressinFrequency + '. No volume load, no hyperglycemia risk. Combine with slow D5W (100-200 mL/hr) for optimal control.</p>';
+      h += '<p><strong>Monitoring:</strong> Na⁺ q1-2h until ≤' + rescue.targetNa + ' mmol/L. Blood glucose ' + (rescue.recommendedRateMLHr>300?'q1h':'q2h') + '. Once at target: STOP rescue. Resume therapy at 50% of previous dose.</p>';
+      h += '</div>';
+      return h;
+    }
+
+    function buildRescueOrders(rescue, weight, tbw, currentNa, baselineNa) {
+      if (!rescue || !rescue.needed) return '';
+      const d = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+      const t = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:true });
+      let h = '<div class="rescue-orders-box"><h3>🚨 PHYSICIAN\'S ORDERS - OVERCORRECTION RESCUE PROTOCOL</h3>';
+      h += '<div style="text-align:center;margin-bottom:1rem;"><strong>Patient:</strong> __________________ &nbsp;&nbsp; <strong>Date:</strong> ' + d + ' &nbsp;&nbsp; <strong>Time:</strong> ' + t + '<br><strong>Diagnosis:</strong> SIADH with Overcorrection (Na⁺ ' + baselineNa + ' → ' + currentNa + ' mmol/L)</div>';
+      h += '<div style="background:#fff3e0;padding:0.8rem;border-radius:0.5rem;margin-bottom:1rem;"><strong>⚠️ CLINICAL ALERT:</strong> Serum Na⁺ has risen from ' + baselineNa + ' to ' + currentNa + ' mmol/L (+' + (currentNa-baselineNa).toFixed(1) + ' in 24h). This exceeds the safe limit of +8 mmol/L/24h. Risk of osmotic demyelination syndrome (ODS). Immediate intervention required.</div>';
+      h += '<div class="order-line"><div class="order-checkbox"></div><div class="order-text"><strong>1. DISCONTINUE</strong> all current hyponatremia treatments immediately:<br>□ Urea &nbsp;&nbsp; □ NaCl tablets &nbsp;&nbsp; □ Tolvaptan &nbsp;&nbsp; □ Hypertonic saline</div></div>';
+      h += '<div class="order-line"><div class="order-checkbox"></div><div class="order-text"><strong>2. D5W INFUSION (Controlled Rate):</strong><br><strong>D5W ' + rescue.volumeNeededML + ' mL IV at ' + rescue.recommendedRateMLHr + ' mL/hr</strong><br>• Duration: ~' + rescue.durationHours + ' hours<br>• Glucose load: ' + rescue.glucoseLoadGramsPerHr + ' g/hr (' + (rescue.glucoseLoadSafe?'SAFE':'MONITOR BG') + ')<br>• <span style="color:#c62828;">⚠️ DO NOT EXCEED 500 mL/hr</span></div></div>';
+      h += '<div class="order-line"><div class="order-checkbox"></div><div class="order-text"><strong>3. ALTERNATIVE/ADJUNCT: DESMOPRESSIN</strong><br>□ <strong>Desmopressin (DDAVP) ' + rescue.desmopressinDose + ' now</strong> (may repeat ' + rescue.desmopressinFrequency + ')<br>• No glucose load, no volume overload<br>• If using desmopressin: Reduce D5W rate to 100-150 mL/hr</div></div>';
+      h += '<div class="order-line"><div class="order-checkbox"></div><div class="order-text"><strong>4. MONITORING DURING RESCUE:</strong><br>□ Serum Na⁺: <strong>q1-2h</strong> until stable at ≤' + rescue.targetNa + ' mmol/L<br>□ Blood glucose: <strong>' + (rescue.recommendedRateMLHr>300?'q1h':'q2h') + '</strong><br>□ Urine output: <strong>q2h</strong> (notify if >200 mL/hr)<br>□ Neurological checks: <strong>q1h</strong></div></div>';
+      h += '<div class="order-line"><div class="order-checkbox"></div><div class="order-text"><strong>5. TARGET & STOP CRITERIA:</strong><br>• <strong>Target Na⁺: ' + (rescue.targetNa-2) + ' to ' + rescue.targetNa + ' mmol/L</strong><br>• <strong>STOP D5W</strong> when Na⁺ reaches ≤' + rescue.targetNa + ' mmol/L<br>• If Na⁺ drops below ' + baselineNa + ': Notify physician immediately</div></div>';
+      h += '<div class="order-line"><div class="order-checkbox"></div><div class="order-text"><strong>6. POST-RESCUE PLAN:</strong><br>□ Resume urea at <strong>50% of previous dose</strong><br>□ <strong>Discontinue NaCl tablets</strong><br>□ Liberalize fluid restriction to 2,000-2,500 mL/24h<br>□ Recheck Na⁺ in 6 hours, then q12h</div></div>';
+      h += '<div class="signature-section"><div style="font-weight:700;margin-bottom:0.5rem;">📋 ORDER VERIFICATION</div><div class="signature-line"><div class="sig-field"><label>Attending Physician Signature:</label><div class="line"></div></div><div class="sig-field"><label>Date / Time:</label><div class="line"></div></div></div><div class="signature-line"><div class="sig-field"><label>RN Signature (Orders Reviewed):</label><div class="line"></div></div><div class="sig-field"><label>Date / Time:</label><div class="line"></div></div></div></div>';
+      h += '</div>';
+      return h;
+    }
+
+    function buildAppendix(rescue, weight, tbw, currentNa, baselineNa, furst) {
+      if (!rescue || !rescue.needed) return '';
+      let h = '<div class="appendix-box"><h4>📚 APPENDIX: Detailed Physiological Analysis of D5W Rescue</h4>';
+      
+      h += '<div class="appendix-section"><h5>A. Overcorrection Assessment</h5><table class="comparison-table"><tr><td>Baseline Na⁺</td><td>' + baselineNa + ' mmol/L</td></tr><tr><td>Current Na⁺</td><td>' + currentNa + ' mmol/L</td></tr><tr><td>24h Rise</td><td style="color:#c62828;">+' + (currentNa-baselineNa).toFixed(1) + ' mmol/L</td></tr><tr><td>Safe Limit</td><td>+8 mmol/L/24h</td></tr><tr><td>Excess</td><td style="color:#c62828;">' + rescue.excess.toFixed(1) + ' mmol/L</td></tr><tr><td>ODS Risk</td><td style="color:#c62828;">SIGNIFICANT - Intervention Required</td></tr></table></div>';
+      
+      h += '<div class="appendix-section"><h5>B. D5W Volume Calculation (Adrogue-Madias Formula)</h5><div style="font-family:monospace;font-size:0.78rem;background:#f5f5f5;padding:0.5rem;border-radius:0.3rem;">ΔNa = (Infusate Na - Serum Na) / (TBW + 1) × Volume(L)<br>For D5W: Infusate Na = 0 mmol/L<br>Desired drop = ' + rescue.excess.toFixed(1) + ' + 2 (safety margin) = ' + rescue.desiredDrop.toFixed(1) + ' mmol/L<br>Volume = |' + rescue.desiredDrop.toFixed(1) + ' × (' + tbw.toFixed(1) + ' + 1)| / |0 - ' + currentNa + '|<br>Volume = ' + ((rescue.desiredDrop*(tbw+1))/currentNa).toFixed(3) + ' L = <strong>' + rescue.volumeNeededML + ' mL</strong></div></div>';
+      
+      h += '<div class="appendix-section"><h5>C. Safe Infusion Rate Determination</h5><table class="comparison-table"><thead><tr><th>Method</th><th>Rate</th><th>Rationale</th></tr></thead><tbody><tr><td>Weight-based (guideline)</td><td>' + rescue.weightBasedRate + ' mL/kg/hr × ' + weight + ' kg = ' + Math.round(weight*rescue.weightBasedRate) + ' mL/hr</td><td>European Guidelines 2014</td></tr><tr><td>Glucose utilization limit</td><td>300 mL/hr (15g/hr)</td><td>Max hepatic glucose metabolism</td></tr><tr><td>Absolute MAX safe</td><td>500 mL/hr</td><td>Hyperglycemia threshold</td></tr><tr style="background:#e8f5e9;"><td><strong>RECOMMENDED</strong></td><td><strong>' + rescue.recommendedRateMLHr + ' mL/hr</strong></td><td><strong>Lowest of above = safest</strong></td></tr></tbody></table></div>';
+      
+      h += '<div class="appendix-section"><h5>D. Hyperglycemia Risk Analysis (Why NOT 1,000 mL/hr)</h5><table class="comparison-table"><thead><tr><th>Rate</th><th>Glucose Load</th><th>BG at 2h (est.)</th><th>Osmotic Diuresis?</th><th>Safe?</th></tr></thead><tbody><tr style="background:#e8f5e9;"><td>200 mL/hr</td><td>10 g/hr</td><td>120-140 mg/dL</td><td>NO</td><td>✅ SAFE</td></tr><tr><td>300 mL/hr</td><td>15 g/hr</td><td>140-180 mg/dL</td><td>NO</td><td>✅ SAFE</td></tr><tr style="background:#fff3e0;"><td>500 mL/hr</td><td>25 g/hr</td><td>200-280 mg/dL</td><td>POSSIBLE</td><td>⚠️ CAUTION</td></tr><tr style="background:#ffebee;"><td>1,000 mL/hr</td><td>50 g/hr</td><td>350-500 mg/dL</td><td>DEFINITE</td><td>🔴 DANGEROUS</td></tr></tbody></table><p style="color:#c62828;font-size:0.78rem;"><strong>At 1,000 mL/hr:</strong> Hyperglycemia → osmotic diuresis → water loss → <strong>paradoxical Na⁺ RISE</strong> → treatment FAILURE and potential patient harm.</p></div>';
+      
+      h += '<div class="appendix-section"><h5>E. Desmopressin vs D5W Comparison</h5><table class="comparison-table"><thead><tr><th>Feature</th><th>Desmopressin 2mcg IV</th><th>D5W Infusion</th></tr></thead><tbody><tr><td>Volume Load</td><td>NONE</td><td>' + rescue.volumeNeededML + ' mL</td></tr><tr><td>Hyperglycemia Risk</td><td>NONE</td><td>' + rescue.hyperglycemiaRisk + '</td></tr><tr><td>Onset</td><td>1-2 hours</td><td>Immediate</td></tr><tr><td>Duration</td><td>8-12 hours</td><td>Duration of infusion</td></tr><tr style="background:#e8f5e9;"><td><strong>Best For</strong></td><td><strong>Most patients (safer)</strong></td><td>When desmopressin unavailable</td></tr></tbody></table></div>';
+      
+      h += '<div class="appendix-section"><h5>F. Clinical Pearls</h5><ul style="font-size:0.8rem;padding-left:1.5rem;"><li><strong>Never exceed 500 mL/hr D5W</strong> - hyperglycemia causes osmotic diuresis that WORSENS Na⁺</li><li><strong>Desmopressin is preferred</strong> by many experts for controlled relowering</li><li><strong>Combined approach:</strong> Desmopressin + D5W at 100-150 mL/hr = most controlled</li><li><strong>Check BG:</strong> q1-2h if D5W rate >300 mL/hr</li><li><strong>ODS symptoms:</strong> Headache, confusion, dysarthria, quadriparesis (may occur 2-6 days later!)</li><li><strong>Post-rescue:</strong> Always reduce treatment intensity by 50% to prevent recurrence</li></ul></div>';
+      
+      h += '<div class="appendix-section"><h5>G. References</h5><ol style="font-size:0.75rem;padding-left:1.5rem;"><li>Spasovski G, et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. <em>Eur J Endocrinol</em>. 2014;170(3):G1-G47.</li><li>Verbalis JG, et al. Diagnosis, evaluation, and treatment of hyponatremia. <em>Am J Med</em>. 2013;126(10 Suppl 1):S1-S42.</li><li>Sterns RH. Disorders of plasma sodium. <em>N Engl J Med</em>. 2015;372(1):55-65.</li><li>Decaux G, et al. Treatment of SIADH by urea. <em>Am J Med</em>. 1980;69(1):99-106.</li><li>Soupart A, et al. Efficacy of urea vs vaptans for SIADH. <em>CJASN</em>. 2012;7(5):742-747.</li></ol></div>';
+      
+      h += '</div>';
+      return h;
+    }
+
+    function displayTreatmentPlan(r, ureaDaily, ue, ne, v, sNa, symptoms, tbw, furst, timing, rescue) {
+      const totalNaRise = ne.naRise + (ue.fwcInc * 1.5);
+      const daysToTarget = Math.ceil((130 - sNa) / Math.max(0.5, totalNaRise));
+      let h = '<div class="treatment-plan-box"><h3>🎯 Treatment Plan</h3>';
+      if (timing === 'pre') h += '<div class="treatment-step"><span class="step-num">🩺</span><strong>BASELINE:</strong> Start therapy. Recheck urine 24-48h.</div>';
+      else h += '<div class="treatment-step"><span class="step-num">📊</span><strong>MONITORING:</strong> ' + furst.interp + '</div>';
+      if (rescue.needed) h += '<div class="treatment-step" style="background:rgba(255,0,0,0.3);"><span class="step-num">🚨</span><strong>OVERCORRECTION!</strong> See D5W Rescue Orders above.</div>';
+      if (symptoms === 'severe' || sNa < 115) h += '<div class="treatment-step" style="background:rgba(255,0,0,0.3);"><span class="step-num">🚨</span><strong>ACUTE:</strong> Hypertonic saline 3% 100mL IV bolus.</div>';
+      h += '<div class="treatment-step"><span class="step-num">1</span><strong>Fluid Restriction: ' + r.finalRestriction + ' mL/24h (' + r.severity + ')</strong></div>';
+      if (ureaDaily > 0) h += '<div class="treatment-step"><span class="step-num">2</span><strong>💊 Urea: ' + (ureaDaily/2) + 'g BID (' + ureaDaily + 'g/day)</strong> → FWC +' + ue.fwcInc.toFixed(2) + ' L/24h</div>';
+      if (safeParse('naclDose',0) > 0) h += '<div class="treatment-step"><span class="step-num">3</span><strong>🧂 NaCl: ' + safeParse('naclDose',0) + 'g/day</strong> → Na⁺ +' + ne.naRise.toFixed(2) + ' mmol/L</div>';
+      if (v.indicated) h += '<div class="treatment-step" style="background:rgba(106,27,154,0.3);"><span class="step-num">4</span><strong>💊 VAPTAN:</strong> ' + v.dose + '</div>';
+      h += '<div class="treatment-step"><span class="step-num">📊</span><strong>Expected:</strong> Na⁺ +' + totalNaRise.toFixed(1) + ' mmol/L/day | Target 130 in ~' + daysToTarget + 'd</div>';
+      h += '<div class="treatment-step" style="background:rgba(255,152,0,0.2);"><span class="step-num">🚨</span><strong>Rescue:</strong> D5W at ' + Math.round(safeParse('weight',62)*3) + '-500 mL/hr MAX. Desmopressin 2mcg IV preferred.</div></div>';
+      g('treatmentPlan').innerHTML = h;
+    }
+
+    function assessVaptan(sNa, symptoms, efwc, restriction, furstGap) {
+      const criteria = []; let score = 0;
+      if (sNa < 115) { criteria.push('Critical hyponatremia'); score += 5; }
+      else if (sNa < 120) { criteria.push('Severe hyponatremia'); score += 3; }
+      if (symptoms === 'severe') { criteria.push('Severe symptoms'); score += 5; }
+      else if (symptoms === 'moderate') { criteria.push('Moderate symptoms'); score += 2; }
+      if (efwc < -0.5) { criteria.push('Severe water retention'); score += 2; }
+      if (restriction < 800) { criteria.push('Strict restriction'); score += 2; }
+      let rec, dose;
+      if (score >= 7) { rec = 'URGENT: Vaptan indicated'; dose = 'Tolvaptan 15-30mg'; }
+      else if (score >= 4) { rec = 'STRONGLY CONSIDER'; dose = 'Tolvaptan 15mg'; }
+      else { rec = 'NOT indicated'; dose = 'N/A'; }
+      return { criteria, score, rec, dose, indicated: score >= 4 };
+    }
+
+    // ============ MAIN ============
+    function calculateAll() {
+      console.log('=== calculateAll() STARTED ===');
+      const sNa = safeParse('serumNa', 140), bNa = safeParse('baselineNa', sNa);
+      const uNa = safeParse('urineNa', 50), uK = safeParse('urineK', 30), uOsm = safeParse('urineOsm', 500), uOut = safeParse('urineOutput', 1500);
+      const ureaBID = safeParse('ureaDose', 0), naclGrams = safeParse('naclDose', 0);
+      const symptoms = g('symptoms').value, timing = g('urineTiming').value;
+      const tbw = calcTBW(), weight = safeParse('weight', 62);
+
+      const furst = calcFurst(uNa, uK, uOsm, sNa, uOut, timing);
+      const ureaDaily = ureaBID * 2;
+      const ue = calcUreaEffect(ureaDaily);
+      const ne = calcNaClEffect(naclGrams, sNa, tbw);
+      const r = calcFluidRestriction(furst.efwc, ue.fwcInc, ne.penaltyMl, furst.maxFWC, uOut);
+      const v = assessVaptan(sNa, symptoms, furst.efwc, r.finalRestriction, furst.gap);
+      const rescue = calcD5WRescue(sNa, bNa, tbw, weight);
+
+      console.log('Rescue needed:', rescue.needed);
+
+      // Display overcorrection warning
+      if (rescue.needed) {
+        g('overcorrectionWarning').style.display = 'block';
+        g('overcorrectionWarning').innerHTML = '<div class="alert alert-danger"><strong>🚨 OVERCORRECTION DETECTED!</strong> Na⁺ +' + (sNa-bNa).toFixed(1) + ' mmol/L exceeds +8 limit. See rescue orders below.</div>';
+      } else {
+        g('overcorrectionWarning').style.display = 'none';
+      }
+
+      displayFurstResults(furst, timing);
+      displayClearanceDetails(furst, furst.efwc, ue.fwcInc);
+      displayUreaDetails(ureaDaily, ue);
+      displayNaClDetails(ne, sNa, tbw);
+      displayRestrictionDetails(r);
+      displaySensitivityTables(furst.efwc, ureaDaily, naclGrams, furst, tbw, sNa, uOut);
+      
+      // Vaptan
+      if (v.indicated || sNa < 115) {
+        g('vaptanSection').style.display = 'block';
+        g('vaptanSection').innerHTML = '<div class="result-box alert-vaptan"><h3>💊 Vaptan Assessment</h3><p>Score: ' + v.score + '/10 - ' + v.rec + '</p><p>Dose: ' + v.dose + '</p></div>';
+      } else { g('vaptanSection').style.display = 'none'; }
+
+      // CRITICAL: Build and inject rescue sections directly
+      const rescueHTML = buildRescueSection(rescue, weight);
+      console.log('Rescue HTML length:', rescueHTML.length);
+      g('rescueSection').innerHTML = rescueHTML;
+      g('rescueSection').style.display = rescue.needed ? 'block' : 'none';
+
+      const ordersHTML = buildRescueOrders(rescue, weight, tbw, sNa, bNa);
+      console.log('Orders HTML length:', ordersHTML.length);
+      g('rescueOrdersSection').innerHTML = ordersHTML;
+      g('rescueOrdersSection').style.display = rescue.needed ? 'block' : 'none';
+
+      const appendixHTML = buildAppendix(rescue, weight, tbw, sNa, bNa, furst);
+      console.log('Appendix HTML length:', appendixHTML.length);
+      g('appendixSection').innerHTML = appendixHTML;
+      g('appendixSection').style.display = rescue.needed ? 'block' : 'none';
+
+      // Summary cards
+      g('valEFWC').textContent = furst.efwc.toFixed(3);
+      g('valRestriction').textContent = r.finalRestriction;
+      g('valUreaEffect').textContent = '+' + ue.fwcInc.toFixed(2);
+      g('valFurstGap').textContent = furst.gap;
+
+      displayTreatmentPlan(r, ureaDaily, ue, ne, v, sNa, symptoms, tbw, furst, timing, rescue);
+      
+      g('resultsContainer').style.display = 'block';
+      console.log('=== calculateAll() COMPLETED ===');
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      toggleTiming();
+      calculateAll();
+    });
+  </script>
+</body>
+</html>
